@@ -2,6 +2,8 @@ package updaters
 
 import (
 	"math"
+	"os"
+	"strings"
 	"sync"
 	"time"
 
@@ -15,7 +17,21 @@ import (
 
 const (
 	CallbackKeyForPairingUpdate = "pairing-update"
+	// ExcludedProvidersEnvVar holds a comma-separated list of provider addresses
+	// the consumer drops from its on-chain pairing (e.g. providers that are down).
+	ExcludedProvidersEnvVar = "LAVA_EXCLUDED_PROVIDERS"
 )
+
+// excludedProvidersFromEnv returns the set of provider addresses listed in ExcludedProvidersEnvVar.
+func excludedProvidersFromEnv() map[string]struct{} {
+	excluded := map[string]struct{}{}
+	for _, addr := range strings.Split(os.Getenv(ExcludedProvidersEnvVar), ",") {
+		if addr = strings.TrimSpace(addr); addr != "" {
+			excluded[addr] = struct{}{}
+		}
+	}
+	return excluded
+}
 
 type PairingUpdatable interface {
 	UpdateEpoch(epoch uint64)
@@ -287,7 +303,12 @@ func (pu *PairingUpdater) createProviderSessionsFromConfig(
 func (pu *PairingUpdater) filterPairingListByEndpoint(ctx context.Context, currentGeo planstypes.Geolocation, pairingList []epochstoragetypes.StakeEntry, rpcEndpoint lavasession.RPCEndpoint, epoch uint64) (filteredList map[uint64]*lavasession.ConsumerSessionsWithProvider, err error) {
 	// go over stake entries, and filter endpoints that match geolocation and api interface
 	pairing := map[uint64]*lavasession.ConsumerSessionsWithProvider{}
+	excludedProviders := excludedProvidersFromEnv()
 	for providerIdx, provider := range pairingList {
+		if _, excluded := excludedProviders[provider.Address]; excluded {
+			utils.LavaFormatWarning("skipping provider, excluded by "+ExcludedProvidersEnvVar, nil, utils.Attribute{Key: "Address", Value: provider.Address}, utils.Attribute{Key: "ChainID", Value: provider.Chain})
+			continue
+		}
 		//
 		// Sanity
 		// only take into account endpoints that use the same api interface and the same geolocation
