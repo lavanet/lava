@@ -208,3 +208,54 @@ func TestPairingUpdater(t *testing.T) {
 		pu.Update(20)
 	})
 }
+
+func TestPairingUpdater_ExcludedProviders(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	defer ctrl.Finish()
+	specID := "test-spec"
+	apiInterface := "test-inf"
+	stakeEntry := func(address string) epochstoragetypes.StakeEntry {
+		return epochstoragetypes.StakeEntry{
+			Address: address,
+			Endpoints: []epochstoragetypes.Endpoint{
+				{IPPORT: address + ":443", ApiInterfaces: []string{apiInterface}},
+			},
+			Chain: specID,
+		}
+	}
+	pairingList := []epochstoragetypes.StakeEntry{stakeEntry("provider0"), stakeEntry("provider1"), stakeEntry("provider2")}
+	stateQuery := NewMockConsumerStateQueryInf(ctrl)
+	stateQuery.EXPECT().GetMaxCUForUser(gomock.Any(), gomock.Any(), gomock.Any()).Return(uint64(999999999), nil).AnyTimes()
+	rpcEndpoint := lavasession.RPCEndpoint{ChainID: specID, ApiInterface: apiInterface}
+
+	tests := []struct {
+		name     string
+		envValue string
+		expected []string
+	}{
+		{name: "unset", envValue: "", expected: []string{"provider0", "provider1", "provider2"}},
+		{name: "one excluded", envValue: "provider1", expected: []string{"provider0", "provider2"}},
+		{name: "several with spaces", envValue: " provider0 , provider2 ,", expected: []string{"provider1"}},
+		{name: "unknown address", envValue: "lava@unknown", expected: []string{"provider0", "provider1", "provider2"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Setenv(ExcludedProvidersEnvVar, tt.envValue)
+			pu := NewPairingUpdater(stateQuery, specID)
+			pairing, err := pu.filterPairingListByEndpoint(context.Background(), 0, pairingList, rpcEndpoint, 1)
+			require.NoError(t, err)
+			actual := []string{}
+			for _, provider := range pairing {
+				actual = append(actual, provider.PublicLavaAddress)
+			}
+			require.ElementsMatch(t, tt.expected, actual)
+		})
+	}
+
+	t.Run("all excluded", func(t *testing.T) {
+		t.Setenv(ExcludedProvidersEnvVar, "provider0,provider1,provider2")
+		pu := NewPairingUpdater(stateQuery, specID)
+		_, err := pu.filterPairingListByEndpoint(context.Background(), 0, pairingList, rpcEndpoint, 1)
+		require.Error(t, err)
+	})
+}
