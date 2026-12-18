@@ -106,3 +106,10 @@ var Upgrade_6_3_0 = Upgrade{
 	CreateUpgradeHandler: v_6_3_0,
 	StoreUpgrades:        store.StoreUpgrades{},
 }
+
+// Upgrade_6_4_0 reconciles the providers' stake entries with their self delegations (see upgrade_6_4_0.go)
+var Upgrade_6_4_0 = Upgrade{
+	UpgradeName:          "v6.4.0",
+	CreateUpgradeHandler: v_6_4_0,
+	StoreUpgrades:        store.StoreUpgrades{},
+}
