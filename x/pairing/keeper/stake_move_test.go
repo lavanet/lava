@@ -331,11 +331,7 @@ func TestMoveStake_EntriesOfDifferentProviders_Rejected(t *testing.T) {
 	providerB, _ := ts.AddAccount("providerB", 0, 100*testBalance)
 
 	require.NoError(t, ts.StakeProvider(vaultA.Addr.String(), shared.Addr.String(), spec0, testStake))
-	err := ts.StakeProvider(shared.Addr.String(), providerB.Addr.String(), spec1, testStake)
-	if err != nil {
-		// staking does not allow an address to be both a provider and another provider's vault
-		t.Skipf("an address cannot be a provider and the vault of another provider: %s", err.Error())
-	}
+	require.NoError(t, ts.StakeProvider(shared.Addr.String(), providerB.Addr.String(), spec1, testStake))
 	ts.AdvanceEpoch()
 
 	beforeA := ts.providerEntries(shared.Addr.String())
@@ -344,7 +340,7 @@ func TestMoveStake_EntriesOfDifferentProviders_Rejected(t *testing.T) {
 	require.Len(t, beforeB, 1)
 
 	for _, direction := range [][2]string{{SpecName(1), SpecName(0)}, {SpecName(0), SpecName(1)}} {
-		_, err = ts.TxPairingMoveStake(shared.Addr.String(), direction[0], direction[1], testStake/2)
+		_, err := ts.TxPairingMoveStake(shared.Addr.String(), direction[0], direction[1], testStake/2)
 		require.ErrorIs(t, err, pairingtypes.MoveStakeEntriesMismatchError)
 	}
 
