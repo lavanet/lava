@@ -45,5 +45,20 @@ func (msg *MsgMoveProviderStake) ValidateBasic() error {
 	if err != nil {
 		return sdkerrors.Wrapf(legacyerrors.ErrInvalidAddress, "invalid creator address (%s)", err)
 	}
+
+	if msg.SrcChain == "" || msg.DstChain == "" {
+		return sdkerrors.Wrap(legacyerrors.ErrInvalidRequest, "source and destination chains must not be empty")
+	}
+
+	// a move from a chain to itself has nothing to move, and must never reach the stake entries
+	if msg.SrcChain == msg.DstChain {
+		return sdkerrors.Wrapf(MoveStakeSameChainError, "chain: %s", msg.SrcChain)
+	}
+
+	// IsValid also covers a missing (nil) or negative amount, so IsPositive is safe to call after it
+	if !msg.Amount.IsValid() || !msg.Amount.IsPositive() {
+		return sdkerrors.Wrapf(AmountCoinError, "stake move amount must be a valid positive coin, got: %s", msg.Amount)
+	}
+
 	return nil
 }

@@ -24,4 +24,6 @@ var (
 	InvalidCreatorAddressError                         = sdkerrors.New("InvalidCreatorAddressError Error", 698, "The creator address is invalid")
 	AmountCoinError                                    = sdkerrors.New("AmountCoinError Error", 699, "Amount limit coin is invalid")
 	UnFreezeJailedStakeError                           = sdkerrors.New("UnFreezeJailedStakeError Error", 700, "Could not unfreeze provider due to being jailed")
+	MoveStakeSameChainError                            = sdkerrors.New("MoveStakeSameChainError Error", 701, "Can't move provider stake from a chain to itself")
+	MoveStakeEntriesMismatchError                      = sdkerrors.New("MoveStakeEntriesMismatchError Error", 702, "The source and destination stake entries of a stake move must be two different entries of the same provider")
 )

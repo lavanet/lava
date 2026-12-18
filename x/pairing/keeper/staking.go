@@ -23,13 +23,17 @@ const (
 
 // checkStakeMoveRateLimit checks rate limiting for stake moves
 // This method handles both individual and bulk operations (multiple stake moves in the same transaction)
+// The provider argument must be the provider address (the key of the provider metadata), not its vault.
 func (k Keeper) checkStakeMoveRateLimit(ctx sdk.Context, provider string) error {
 	// Check if this provider has already been rate-limited in this transaction
 	// by checking if we already have a pending timestamp update for this block
 	metadata, err := k.epochStorageKeeper.GetMetadata(ctx, provider)
 	if err != nil {
-		// If metadata doesn't exist, this is a fresh provider - allow the move
-		return nil
+		// A staked provider always has metadata. Without it the rate limit cannot be enforced,
+		// so the move is refused rather than let through.
+		return utils.LavaFormatWarning("cannot move provider stake: provider metadata not found", err,
+			utils.LogAttr("provider", provider),
+		)
 	}
 
 	currentBlockTime := uint64(ctx.BlockTime().UTC().Unix())
@@ -56,12 +60,14 @@ func (k Keeper) checkStakeMoveRateLimit(ctx sdk.Context, provider string) error 
 
 // updateStakeMoveTimestamp updates the provider's timestamp
 // This ensures bulk operations only update the timestamp once at the end of the transaction
+// The provider argument must be the provider address (the key of the provider metadata), not its vault.
 func (k Keeper) updateStakeMoveTimestamp(ctx sdk.Context, provider string) error {
 	metadata, err := k.epochStorageKeeper.GetMetadata(ctx, provider)
 	if err != nil {
-		// If metadata doesn't exist, skip timestamp update
-		// The provider will be treated as fresh on the next move
-		return nil
+		// without metadata the move would not be recorded, and the next one would not be rate limited
+		return utils.LavaFormatWarning("cannot move provider stake: provider metadata not found", err,
+			utils.LogAttr("provider", provider),
+		)
 	}
 
 	currentBlockTime := uint64(ctx.BlockTime().UTC().Unix())
