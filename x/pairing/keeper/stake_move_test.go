@@ -170,7 +170,7 @@ func TestMoveStake_ConservesTotalStake(t *testing.T) {
 	require.NoError(t, err)
 
 	total := ts.providerRecordedStake(provider)
-	require.Equal(t, int64(5*testStake), total.Int64())
+	require.Equal(t, 5*testStake, total.Int64())
 	ts.requireStakeBacked(provider)
 
 	moves := []struct {
@@ -266,7 +266,7 @@ func TestMoveStake_SameBlock_AllowsMultipleMovesByVault(t *testing.T) {
 	_, err := ts.TxPairingMoveStake(provider, SpecName(3), SpecName(0), testStake/2)
 	require.NoError(t, err)
 
-	require.Equal(t, int64(4*testStake), ts.providerRecordedStake(provider).Int64())
+	require.Equal(t, 4*testStake, ts.providerRecordedStake(provider).Int64())
 	ts.requireStakeBacked(provider)
 
 	// the next block is rate limited
