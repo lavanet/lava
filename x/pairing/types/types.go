@@ -4,6 +4,8 @@ const (
 	ProviderStakeEventName       = "stake_new_provider"
 	ProviderStakeUpdateEventName = "stake_update_provider"
 	ProviderUnstakeEventName     = "provider_unstake_commit"
+	// emitted for each provider whose stake entries were reconciled with its self delegation
+	ProviderStakeReconciledEventName = "provider_stake_reconciled"
 
 	RelayPaymentEventName            = "relay_payment"
 	ProviderTemporaryJailedEventName = "provider_temporary_jailed"
