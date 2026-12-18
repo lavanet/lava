@@ -15,13 +15,11 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func bigInts(values ...string) []*big.Int {
+func bigInts(t *testing.T, values ...string) []*big.Int {
 	res := make([]*big.Int, len(values))
 	for i, value := range values {
 		v, ok := new(big.Int).SetString(value, 10)
-		if !ok {
-			panic("invalid integer: " + value)
-		}
+		require.True(t, ok, "invalid integer: %s", value)
 		res[i] = v
 	}
 	return res
@@ -69,9 +67,9 @@ func TestScaleStakesDown(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			stakes := bigInts(tt.stakes...)
+			stakes := bigInts(t, tt.stakes...)
 			total := sumBigInts(stakes)
-			target := bigInts(tt.target)[0]
+			target := bigInts(t, tt.target)[0]
 
 			scaled, err := keeper.ScaleStakesDown(stakes, total, target)
 			require.NoError(t, err)
@@ -92,7 +90,7 @@ func TestScaleStakesDown(t *testing.T) {
 }
 
 func TestScaleStakesDown_InvalidInput(t *testing.T) {
-	stakes := bigInts("100", "200")
+	stakes := bigInts(t, "100", "200")
 	total := big.NewInt(300)
 
 	_, err := keeper.ScaleStakesDown(stakes, total, big.NewInt(300)) // nothing to scale down
@@ -101,7 +99,7 @@ func TestScaleStakesDown_InvalidInput(t *testing.T) {
 	require.Error(t, err)
 	_, err = keeper.ScaleStakesDown(stakes, total, big.NewInt(-1))
 	require.Error(t, err)
-	_, err = keeper.ScaleStakesDown(bigInts("-100", "400"), total, big.NewInt(10))
+	_, err = keeper.ScaleStakesDown(bigInts(t, "-100", "400"), total, big.NewInt(10))
 	require.Error(t, err)
 	_, err = keeper.ScaleStakesDown(stakes, big.NewInt(0), big.NewInt(0))
 	require.Error(t, err)
@@ -148,9 +146,9 @@ func TestScaleStakesDown_MainnetProviders(t *testing.T) {
 			require.Len(t, provider.Stakes, len(provider.Chains))
 			require.Len(t, provider.Expected, len(provider.Chains))
 
-			stakes := bigInts(provider.Stakes...)
+			stakes := bigInts(t, provider.Stakes...)
 			total := sumBigInts(stakes)
-			target := bigInts(provider.SelfDelegation)[0]
+			target := bigInts(t, provider.SelfDelegation)[0]
 			require.Equal(t, 1, total.Cmp(target), "the fixture providers have more recorded stake than self delegation")
 
 			scaled, err := keeper.ScaleStakesDown(stakes, total, target)

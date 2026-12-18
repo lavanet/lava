@@ -51,7 +51,7 @@ type ProviderStakeCorrection struct {
 // All other providers are not touched. Stake is never increased and no tokens move: bonded tokens
 // and delegations stay as they are.
 //
-// It is meant for an upgrade handler, so it never panics and never stops because of a single
+// It is meant for an upgrade handler, so it cannot fail and never stops because of a single
 // provider: a provider that cannot be corrected is left exactly as it was and is counted in failed.
 func (k Keeper) ReconcileProvidersStake(ctx sdk.Context) (corrections []ProviderStakeCorrection, failed int) {
 	logger := k.Logger(ctx).With("op", "provider-stake-reconciliation")
@@ -60,7 +60,7 @@ func (k Keeper) ReconcileProvidersStake(ctx sdk.Context) (corrections []Provider
 		if r := recover(); r != nil {
 			// the corrections that were already applied are complete: each one is written as a whole
 			failed++
-			logger.Error("provider stake reconciliation stopped", "panic", fmt.Sprint(r), "corrected", len(corrections), "failed", failed)
+			logger.Error("provider stake reconciliation stopped", "cause", fmt.Sprint(r), "corrected", len(corrections), "failed", failed)
 		}
 	}()
 
@@ -92,11 +92,11 @@ func (k Keeper) ReconcileProvidersStake(ctx sdk.Context) (corrections []Provider
 }
 
 // reconcileProviderStakeAtomic corrects a single provider on a branch of the state, and writes the
-// branch only if the whole correction succeeded. An error or a panic leaves the provider as it was.
+// branch only if the whole correction succeeded. Any failure leaves the provider as it was.
 func (k Keeper) reconcileProviderStakeAtomic(ctx sdk.Context, provider string, entries []epochstoragetypes.StakeEntry) (correction ProviderStakeCorrection, corrected bool, err error) {
 	defer func() {
 		if r := recover(); r != nil {
-			correction, corrected, err = ProviderStakeCorrection{}, false, fmt.Errorf("panic: %v", r)
+			correction, corrected, err = ProviderStakeCorrection{}, false, fmt.Errorf("unexpected failure: %v", r)
 		}
 	}()
 
