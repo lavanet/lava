@@ -237,10 +237,13 @@ func TestScoreStoreUpdateIdenticalSamples(t *testing.T) {
 
 	// update the ScoreStore with many identical samples
 	iterations := 50
+	// a fixed gap keeps the test deterministic: 50 steps of 250ms span 25 half-lives,
+	// so the previous score's residual stays far below the 1e-5 tolerance
+	sampleGap := 250 * time.Millisecond
 	sampleTime := timestamp
 	sample := float64(20)
 	for i := 0; i < iterations; i++ {
-		sampleTime = sampleTime.Add(time.Duration(rand.Int63n(500)) * time.Millisecond)
+		sampleTime = sampleTime.Add(sampleGap)
 		err = store.Update(sample, sampleTime)
 		require.NoError(t, err)
 	}
@@ -265,10 +268,13 @@ func TestScoreStoreUpdateIdenticalSamplesThenBetter(t *testing.T) {
 
 	// update the ScoreStore with many identical samples
 	iterations := 50
+	// a fixed gap keeps the test deterministic: 50 steps of 250ms span 25 half-lives,
+	// so the previous score's residual stays far below the 1e-5 tolerance
+	sampleGap := 250 * time.Millisecond
 	sampleTime := timestamp
 	sample := float64(20)
 	for i := 0; i < iterations; i++ {
-		sampleTime = sampleTime.Add(time.Duration(rand.Int63n(500)) * time.Millisecond)
+		sampleTime = sampleTime.Add(sampleGap)
 		err = store.Update(sample, sampleTime)
 		require.NoError(t, err)
 	}
@@ -282,7 +288,7 @@ func TestScoreStoreUpdateIdenticalSamplesThenBetter(t *testing.T) {
 	// update the ScoreStore with many better identical samples
 	betterSample := float64(3)
 	for i := 0; i < iterations; i++ {
-		sampleTime = sampleTime.Add(time.Duration(rand.Int63n(500)) * time.Millisecond)
+		sampleTime = sampleTime.Add(sampleGap)
 		err = store.Update(betterSample, sampleTime)
 		require.NoError(t, err)
 	}
