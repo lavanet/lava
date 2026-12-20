@@ -1,0 +1,439 @@
+{
+ "vault": "lava@1c79r5aqc7pp4jn9rc49za90e6j3ruwh7kvs7f0",
+ "provider": "lava@1pjfctlp6s5uhuhml2mkd0mc4m305zx4zrxxz6f",
+ "note": "MsgMoveProviderStake messages signed by the vault on lava-mainnet-1, 17 December 2026, in block order. code 0 = executed.",
+ "moves": [
+  {
+   "height": 6484246,
+   "time": "2026-12-17T13:43:33Z",
+   "txhash": "08C436982949638B5889FA27CE238245EDCB415A55010469F2F08A26316ADA47",
+   "code": 0,
+   "src_chain": "XRP",
+   "dst_chain": "XRP",
+   "amount_ulava": 4900000000
+  },
+  {
+   "height": 6484257,
+   "time": "2026-12-17T13:46:15Z",
+   "txhash": "D18DB6AB1D182BCD998AD249FF7038D7DB36B963381EEFBB502F0136F0CAD64C",
+   "code": 0,
+   "src_chain": "XRP",
+   "dst_chain": "XRP",
+   "amount_ulava": 9800000000
+  },
+  {
+   "height": 6484258,
+   "time": "2026-12-17T13:46:33Z",
+   "txhash": "B0254964BD0834351CA67DE903E0E46A9E78BFCDAAE71AF4CFFC94B5529B7BC2",
+   "code": 0,
+   "src_chain": "XRP",
+   "dst_chain": "XRP",
+   "amount_ulava": 19600000000
+  },
+  {
+   "height": 6484259,
+   "time": "2026-12-17T13:46:51Z",
+   "txhash": "F3CFEDD4B5A60E8C9DB3F5414CE7B3D4927563F3D2CA9568AE97A365C2BD9028",
+   "code": 0,
+   "src_chain": "XRP",
+   "dst_chain": "XRP",
+   "amount_ulava": 39200000000
+  },
+  {
+   "height": 6484261,
+   "time": "2026-12-17T13:47:15Z",
+   "txhash": "288D2F403FCF261E820EF5F61E3A0E5140A661338781AC48E2235335CCC976E8",
+   "code": 0,
+   "src_chain": "XRP",
+   "dst_chain": "XRP",
+   "amount_ulava": 78400000000
+  },
+  {
+   "height": 6484262,
+   "time": "2026-12-17T13:47:20Z",
+   "txhash": "2931F01A251C4024F04C0CE79DE1625953DAF0941E32646D56FE96E3AB0156A6",
+   "code": 0,
+   "src_chain": "XRP",
+   "dst_chain": "XRP",
+   "amount_ulava": 156800000000
+  },
+  {
+   "height": 6484263,
+   "time": "2026-12-17T13:47:39Z",
+   "txhash": "70EB54078CD838A24DF9D8CA19ACB03F794B87391D82D1785D461FDE628A921A",
+   "code": 0,
+   "src_chain": "XRP",
+   "dst_chain": "XRP",
+   "amount_ulava": 313600000000
+  },
+  {
+   "height": 6484266,
+   "time": "2026-12-17T13:48:09Z",
+   "txhash": "E29A508AA6C95F7BB91942C5F1EADD33FF14B3CAED11EB8C0761DF4B57C60EC2",
+   "code": 0,
+   "src_chain": "XRP",
+   "dst_chain": "XRP",
+   "amount_ulava": 627200000000
+  },
+  {
+   "height": 6484270,
+   "time": "2026-12-17T13:48:57Z",
+   "txhash": "2642124AF61225007B3A0944574CA005D10660F2490B2AE6C117CEDBADA202DB",
+   "code": 0,
+   "src_chain": "XRPT",
+   "dst_chain": "XRPT",
+   "amount_ulava": 4900000000
+  },
+  {
+   "height": 6484271,
+   "time": "2026-12-17T13:49:15Z",
+   "txhash": "66AE3EAB0DE70146506A8BAB2D66111D646BEB5C5B5BA9A1657D34C98FCBC48D",
+   "code": 0,
+   "src_chain": "XRPT",
+   "dst_chain": "XRPT",
+   "amount_ulava": 9800000000
+  },
+  {
+   "height": 6484272,
+   "time": "2026-12-17T13:49:33Z",
+   "txhash": "4A5B9A44018531FB39FA601CB33A6E3C0730CCE45ABB421992B16D0B34A6F780",
+   "code": 0,
+   "src_chain": "XRPT",
+   "dst_chain": "XRPT",
+   "amount_ulava": 19600000000
+  },
+  {
+   "height": 6484274,
+   "time": "2026-12-17T13:49:57Z",
+   "txhash": "1F94DA1EFEA9C9930DE3A9DAE2DD8AF754CF424B57AF612746B361868B884366",
+   "code": 0,
+   "src_chain": "XRPT",
+   "dst_chain": "XRPT",
+   "amount_ulava": 39200000000
+  },
+  {
+   "height": 6484276,
+   "time": "2026-12-17T13:50:21Z",
+   "txhash": "3BC19DE4D1B5682747F6B3738B1E1EBCAA7113307199BA65DADC37C9F30DAB1F",
+   "code": 0,
+   "src_chain": "XRPT",
+   "dst_chain": "XRPT",
+   "amount_ulava": 78400000000
+  },
+  {
+   "height": 6484278,
+   "time": "2026-12-17T13:50:45Z",
+   "txhash": "1E6F8657FCB1A6E8E1ADD19002C561E6A32B03C8ABC6B8CD49EE4D012FB0A71C",
+   "code": 0,
+   "src_chain": "XRPT",
+   "dst_chain": "XRPT",
+   "amount_ulava": 156800000000
+  },
+  {
+   "height": 6484279,
+   "time": "2026-12-17T13:50:50Z",
+   "txhash": "56FCEC67900573B7F17B6F1E86C81A387DE562EE7B02EA472CD99DB52A61957F",
+   "code": 0,
+   "src_chain": "XRPT",
+   "dst_chain": "XRPT",
+   "amount_ulava": 313600000000
+  },
+  {
+   "height": 6484280,
+   "time": "2026-12-17T13:51:08Z",
+   "txhash": "22C1A290AF1FE1946AA2F76924F1E0435E345869D04BB37917416D622245484E",
+   "code": 0,
+   "src_chain": "XRPT",
+   "dst_chain": "XRPT",
+   "amount_ulava": 627200000000
+  },
+  {
+   "height": 6484285,
+   "time": "2026-12-17T13:52:14Z",
+   "txhash": "92D14481B6E99A57E126002ABAC99D6899252DD589B27C1013DB1456DA66D5D3",
+   "code": 0,
+   "src_chain": "SOLANA",
+   "dst_chain": "SOLANA",
+   "amount_ulava": 4900000000
+  },
+  {
+   "height": 6484287,
+   "time": "2026-12-17T13:52:38Z",
+   "txhash": "CA16CBFECAB5449C8559DF0E3492A3A46301C5B5C5CD42E9F1ACB4299230B7EE",
+   "code": 0,
+   "src_chain": "SOLANA",
+   "dst_chain": "SOLANA",
+   "amount_ulava": 9800000000
+  },
+  {
+   "height": 6484288,
+   "time": "2026-12-17T13:52:44Z",
+   "txhash": "0D3BB1DDC0AD677D20D348AA2B1F2A74705DCFF6FB2089EA1F15F49C5F93A972",
+   "code": 0,
+   "src_chain": "SOLANA",
+   "dst_chain": "SOLANA",
+   "amount_ulava": 19600000000
+  },
+  {
+   "height": 6484289,
+   "time": "2026-12-17T13:53:02Z",
+   "txhash": "7004A209DD0509652AEEC6FCEBBBB11B406D83211C614130EA7F47524AF6E89F",
+   "code": 0,
+   "src_chain": "SOLANA",
+   "dst_chain": "SOLANA",
+   "amount_ulava": 39200000000
+  },
+  {
+   "height": 6484290,
+   "time": "2026-12-17T13:53:20Z",
+   "txhash": "682EFF43F47A24231952E4641B07EF41A40B7BFFF8839F65E9666061B1B45383",
+   "code": 0,
+   "src_chain": "SOLANA",
+   "dst_chain": "SOLANA",
+   "amount_ulava": 78400000000
+  },
+  {
+   "height": 6484292,
+   "time": "2026-12-17T13:53:44Z",
+   "txhash": "9FF9AEA5F2BA687546048E68B25097EBE5A68C408BDB91515F25D5F5FCEF4AE1",
+   "code": 0,
+   "src_chain": "SOLANA",
+   "dst_chain": "SOLANA",
+   "amount_ulava": 156800000000
+  },
+  {
+   "height": 6484294,
+   "time": "2026-12-17T13:54:08Z",
+   "txhash": "8CA4A752F0637A9C02B7EA8449B5FE18D5869A36CB59569B50441A94512B951E",
+   "code": 0,
+   "src_chain": "SOLANA",
+   "dst_chain": "SOLANA",
+   "amount_ulava": 313600000000
+  },
+  {
+   "height": 6484295,
+   "time": "2026-12-17T13:54:14Z",
+   "txhash": "C8D99FCC0C120275D2003983BA636A82A3A61532892B6E24E826EAEB9ABC798A",
+   "code": 0,
+   "src_chain": "SOLANA",
+   "dst_chain": "SOLANA",
+   "amount_ulava": 627200000000
+  },
+  {
+   "height": 6484296,
+   "time": "2026-12-17T13:54:19Z",
+   "txhash": "49A8BFBBD338CA8C4EA5D5315F9E22E53BE99218C0EEAB00B322F6B5F82BC8E9",
+   "code": 0,
+   "src_chain": "SOLANA",
+   "dst_chain": "SOLANA",
+   "amount_ulava": 1254400000000
+  },
+  {
+   "height": 6484297,
+   "time": "2026-12-17T13:54:37Z",
+   "txhash": "AFD810580FCD71BEE6D841A9818A136DFC3590BCFB92DD55328AD2C96CE311EF",
+   "code": 0,
+   "src_chain": "SOLANA",
+   "dst_chain": "SOLANA",
+   "amount_ulava": 2508800000000
+  },
+  {
+   "height": 6484302,
+   "time": "2026-12-17T13:55:31Z",
+   "txhash": "D4BE0CA28242ED040A727F71A34EE646741E30A51D292739DE4FC38B321D6A3F",
+   "code": 0,
+   "src_chain": "LAVA",
+   "dst_chain": "LAVA",
+   "amount_ulava": 4900000000
+  },
+  {
+   "height": 6484303,
+   "time": "2026-12-17T13:55:49Z",
+   "txhash": "6C7307FA6F37C6A173B72D001BDE738D3EC9E29E8E2B24A6613504BEE88AE15C",
+   "code": 0,
+   "src_chain": "LAVA",
+   "dst_chain": "LAVA",
+   "amount_ulava": 9800000000
+  },
+  {
+   "height": 6484304,
+   "time": "2026-12-17T13:56:07Z",
+   "txhash": "E06760020F4348CECFB1873CC28D5C265568B3AAB1FA96C64F37C9FA8A131BF5",
+   "code": 0,
+   "src_chain": "LAVA",
+   "dst_chain": "LAVA",
+   "amount_ulava": 19600000000
+  },
+  {
+   "height": 6484305,
+   "time": "2026-12-17T13:56:13Z",
+   "txhash": "0A229C3D282B034F1286B9DDA4D6435CC9EB22020A8D330CFBCE38C5B62BD3B7",
+   "code": 0,
+   "src_chain": "LAVA",
+   "dst_chain": "LAVA",
+   "amount_ulava": 39200000000
+  },
+  {
+   "height": 6484306,
+   "time": "2026-12-17T13:56:31Z",
+   "txhash": "C1ADEF5C439E2E6F902B5A60D25A7C8EE7502517FE8ED645BEA924C551E2B0E3",
+   "code": 0,
+   "src_chain": "LAVA",
+   "dst_chain": "LAVA",
+   "amount_ulava": 78400000000
+  },
+  {
+   "height": 6484307,
+   "time": "2026-12-17T13:56:36Z",
+   "txhash": "6C1892C6E04538DC748393A680CC63D46A07E29DA425855916FD3271E9B742E8",
+   "code": 0,
+   "src_chain": "LAVA",
+   "dst_chain": "LAVA",
+   "amount_ulava": 156800000000
+  },
+  {
+   "height": 6484308,
+   "time": "2026-12-17T13:56:55Z",
+   "txhash": "0DB25AF679AA66D234BB7B4E3DA901DBD4E922F8E65F9CD8526BFDCC31D5FC37",
+   "code": 0,
+   "src_chain": "LAVA",
+   "dst_chain": "LAVA",
+   "amount_ulava": 313600000000
+  },
+  {
+   "height": 6484309,
+   "time": "2026-12-17T13:57:13Z",
+   "txhash": "F266AC9A69C874B01F91D173D2C925BF92B9F14CF8A44AFFE552677E2C6CF5A0",
+   "code": 0,
+   "src_chain": "LAVA",
+   "dst_chain": "LAVA",
+   "amount_ulava": 627200000000
+  },
+  {
+   "height": 6484311,
+   "time": "2026-12-17T13:57:37Z",
+   "txhash": "FF04895ACB4F874A9BD310C3B6C2A410163B2F22C8741F6CAB5D196C17BFB125",
+   "code": 0,
+   "src_chain": "LAVA",
+   "dst_chain": "LAVA",
+   "amount_ulava": 1254400000000
+  },
+  {
+   "height": 6484312,
+   "time": "2026-12-17T13:57:55Z",
+   "txhash": "AF1AF8CF186F1D2E2711F1F85DCCFBDD0FBB565E80F3C452972B7A8EABD41453",
+   "code": 0,
+   "src_chain": "LAVA",
+   "dst_chain": "LAVA",
+   "amount_ulava": 2508800000000
+  },
+  {
+   "height": 6484313,
+   "time": "2026-12-17T13:58:13Z",
+   "txhash": "B887EB99F4B01027A7AD9F6021FA5C11E0C6995EDDEDCC9D7013BBA1029E1308",
+   "code": 0,
+   "src_chain": "LAVA",
+   "dst_chain": "LAVA",
+   "amount_ulava": 5017600000000
+  },
+  {
+   "height": 6484618,
+   "time": "2026-12-17T15:03:04Z",
+   "txhash": "D8E840D86F1D1483A2E0454EC2A44FDB789571B02B25A9E481227FF088F0C042",
+   "code": 0,
+   "src_chain": "OPTM",
+   "dst_chain": "OPTM",
+   "amount_ulava": 4900000000
+  },
+  {
+   "height": 6484619,
+   "time": "2026-12-17T15:03:22Z",
+   "txhash": "2596FDA81199416EE716106C69EF81C5AA9FDB10935F806D0107BED34A192F55",
+   "code": 0,
+   "src_chain": "OPTM",
+   "dst_chain": "OPTM",
+   "amount_ulava": 9800000000
+  },
+  {
+   "height": 6484620,
+   "time": "2026-12-17T15:03:40Z",
+   "txhash": "0EA64DCED71F055AC223872B3F5DD40AE8F4E522A884AE06E3B106199EBB19B0",
+   "code": 0,
+   "src_chain": "OPTM",
+   "dst_chain": "OPTM",
+   "amount_ulava": 19600000000
+  },
+  {
+   "height": 6484624,
+   "time": "2026-12-17T15:04:28Z",
+   "txhash": "6E337C82B6250183ADCFFA423D504F5CF97AB0BAD209FA5FADBCC2CEF3585EF0",
+   "code": 0,
+   "src_chain": "OPTM",
+   "dst_chain": "OPTM",
+   "amount_ulava": 39200000000
+  },
+  {
+   "height": 6484625,
+   "time": "2026-12-17T15:04:46Z",
+   "txhash": "1B6919268C81B31089F7F838398C0056343430EE152732D0BA2963F625BEA56A",
+   "code": 0,
+   "src_chain": "OPTM",
+   "dst_chain": "OPTM",
+   "amount_ulava": 78400000000
+  },
+  {
+   "height": 6484627,
+   "time": "2026-12-17T15:05:11Z",
+   "txhash": "43761D66EAFD613C08A89A94A71A3096FDBD02B5D00074F083DD9FD0778A3ED2",
+   "code": 0,
+   "src_chain": "OPTM",
+   "dst_chain": "OPTM",
+   "amount_ulava": 156800000000
+  },
+  {
+   "height": 6484631,
+   "time": "2026-12-17T15:06:11Z",
+   "txhash": "BF11FC90F9CA5E6B73819E7C0E0283E9792A967B02EB2CC60A870F746EC0EC44",
+   "code": 0,
+   "src_chain": "OPTM",
+   "dst_chain": "OPTM",
+   "amount_ulava": 313600000000
+  },
+  {
+   "height": 6484634,
+   "time": "2026-12-17T15:06:41Z",
+   "txhash": "C9B675A80FCC84F3479298C506A5A4CF3C3CEFEB8BF5F30F332E52646505F737",
+   "code": 0,
+   "src_chain": "OPTM",
+   "dst_chain": "OPTM",
+   "amount_ulava": 627200000000
+  },
+  {
+   "height": 6484646,
+   "time": "2026-12-17T15:09:05Z",
+   "txhash": "726C777A5B11A5C152115F12F73C0F6CFFC6476B9A073325A09197D29E9D2391",
+   "code": 0,
+   "src_chain": "OPTM",
+   "dst_chain": "OPTM",
+   "amount_ulava": 1254400000000
+  },
+  {
+   "height": 6484700,
+   "time": "2026-12-17T15:20:43Z",
+   "txhash": "0BE39D73BC58AEEADD21A352A1175DF41725A084221F232DBA016C87530777E6",
+   "code": 0,
+   "src_chain": "OPTM",
+   "dst_chain": "OPTM",
+   "amount_ulava": 2503900000000
+  },
+  {
+   "height": 6484702,
+   "time": "2026-12-17T15:21:20Z",
+   "txhash": "108A886FAD2B689D2726A5795E05A64D5BB3043FD273A3CD03A556345E20B50A",
+   "code": 0,
+   "src_chain": "OPTM",
+   "dst_chain": "OPTM",
+   "amount_ulava": 5007800000000
+  }
+ ]
+}
