@@ -186,7 +186,7 @@ func TestProviderStakeBackedInvariant(t *testing.T) {
 
 	// the reconciliation restores it
 	corrections, failed := ts.Keepers.Pairing.ReconcileProvidersStake(ts.Ctx)
-	require.Zero(t, failed)
+	require.Empty(t, failed)
 	require.Len(t, corrections, 1)
 	msg, broken = invariant(ts.Ctx)
 	require.False(t, broken, msg)

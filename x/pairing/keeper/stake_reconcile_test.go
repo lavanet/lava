@@ -230,7 +230,7 @@ func TestReconcileProvidersStake_BackedStake_NothingChanges(t *testing.T) {
 
 	corrections, failed := ts.Keepers.Pairing.ReconcileProvidersStake(ts.Ctx)
 	require.Empty(t, corrections)
-	require.Zero(t, failed)
+	require.Empty(t, failed)
 	require.Equal(t, before, ts.Keepers.Epochstorage.GetAllStakeEntriesCurrent(ts.Ctx))
 	require.Len(t, ts.reconcileEvents(), eventsBefore)
 	for _, provider := range providers {
@@ -243,7 +243,7 @@ func TestReconcileProvidersStake_NoProviders(t *testing.T) {
 	ts := newTester(t)
 	corrections, failed := ts.Keepers.Pairing.ReconcileProvidersStake(ts.Ctx)
 	require.Empty(t, corrections)
-	require.Zero(t, failed)
+	require.Empty(t, failed)
 }
 
 // TestReconcileProvidersStake_UnbackedStake_ScaledDownAndFrozen is the case of a provider that
@@ -283,7 +283,7 @@ func TestReconcileProvidersStake_UnbackedStake_ScaledDownAndFrozen(t *testing.T)
 	otherBefore := ts.providerEntries(otherProvider)
 
 	corrections, failed := ts.Keepers.Pairing.ReconcileProvidersStake(ts.Ctx)
-	require.Zero(t, failed)
+	require.Empty(t, failed)
 	require.Len(t, corrections, 1)
 	require.Equal(t, provider, corrections[0].Provider)
 	require.Equal(t, vault, corrections[0].Vault)
@@ -320,7 +320,8 @@ func TestReconcileProvidersStake_UnbackedStake_ScaledDownAndFrozen(t *testing.T)
 	require.Equal(t, vault, eventAttribute(events[0], "vault"))
 	require.Equal(t, recorded.String(), eventAttribute(events[0], "recorded_stake"))
 	require.Equal(t, selfDelegation.String(), eventAttribute(events[0], "self_delegation"))
-	require.Equal(t, "0", eventAttribute(events[0], "removed_chains"))
+	require.Equal(t, "", eventAttribute(events[0], "removed_chains"))
+	require.Equal(t, "0", eventAttribute(events[0], "removed_count"))
 
 	// the other provider is not touched
 	require.Equal(t, otherBefore, ts.providerEntries(otherProvider))
@@ -341,7 +342,7 @@ func TestReconcileProvidersStake_UnbackedStake_ScaledDownAndFrozen(t *testing.T)
 	// a second run has nothing left to correct
 	corrections, failed = ts.Keepers.Pairing.ReconcileProvidersStake(ts.Ctx)
 	require.Empty(t, corrections)
-	require.Zero(t, failed)
+	require.Empty(t, failed)
 	require.Equal(t, after, ts.providerEntries(provider))
 
 	// the vault can unstake and get back exactly what is still bonded
@@ -382,7 +383,7 @@ func TestReconcileProvidersStake_KeepsStakeDistribution(t *testing.T) {
 	recorded := ts.providerRecordedStake(provider)
 
 	corrections, failed := ts.Keepers.Pairing.ReconcileProvidersStake(ts.Ctx)
-	require.Zero(t, failed)
+	require.Empty(t, failed)
 	require.Len(t, corrections, 1)
 	require.Empty(t, corrections[0].RemovedChains)
 
@@ -434,7 +435,7 @@ func TestReconcileProvidersStake_NoSelfDelegation_EntriesRemoved(t *testing.T) {
 	recorded := ts.providerRecordedStake(provider)
 
 	corrections, failed := ts.Keepers.Pairing.ReconcileProvidersStake(ts.Ctx)
-	require.Zero(t, failed)
+	require.Empty(t, failed)
 	require.Len(t, corrections, 1)
 	require.Equal(t, provider, corrections[0].Provider)
 	require.Equal(t, chains, corrections[0].Chains)
@@ -454,7 +455,8 @@ func TestReconcileProvidersStake_NoSelfDelegation_EntriesRemoved(t *testing.T) {
 	}
 	events := ts.reconcileEvents()
 	require.Len(t, events, 1)
-	require.Equal(t, "3", eventAttribute(events[0], "removed_chains"))
+	require.Equal(t, SpecName(0)+","+SpecName(1)+","+SpecName(2), eventAttribute(events[0], "removed_chains"))
+	require.Equal(t, "3", eventAttribute(events[0], "removed_count"))
 
 	// its delegator still has its delegation, and can take it back
 	delegation, found := ts.Keepers.Dualstaking.GetDelegation(ts.Ctx, provider, delegator.Addr.String())
@@ -499,7 +501,7 @@ func TestReconcileProvidersStake_NonPositiveStake_EntryRemoved(t *testing.T) {
 			}
 
 			corrections, failed := ts.Keepers.Pairing.ReconcileProvidersStake(ts.Ctx)
-			require.Zero(t, failed)
+			require.Empty(t, failed)
 			require.Len(t, corrections, 1)
 			require.Equal(t, positive.String(), corrections[0].RecordedStake.String())
 
@@ -537,7 +539,7 @@ func TestReconcileProvidersStake_NonPositiveStake_EntryRemoved(t *testing.T) {
 			// nothing is left to correct
 			corrections, failed = ts.Keepers.Pairing.ReconcileProvidersStake(ts.Ctx)
 			require.Empty(t, corrections)
-			require.Zero(t, failed)
+			require.Empty(t, failed)
 		})
 	}
 }
@@ -556,7 +558,7 @@ func TestReconcileProvidersStake_HugeRecordedStake(t *testing.T) {
 	ts.setStake(provider, SpecName(2), huge.QuoRaw(2))
 
 	corrections, failed := ts.Keepers.Pairing.ReconcileProvidersStake(ts.Ctx)
-	require.Zero(t, failed)
+	require.Empty(t, failed)
 	require.Len(t, corrections, 1)
 	require.Greater(t, corrections[0].RecordedStake.BitLen(), 256)
 	require.Empty(t, corrections[0].RemovedChains)
@@ -628,7 +630,9 @@ func TestReconcileProvidersStake_InconsistentProvider_LeftUnchanged(t *testing.T
 			require.Len(t, before, 3)
 
 			corrections, failed := ts.Keepers.Pairing.ReconcileProvidersStake(ts.Ctx)
-			require.Equal(t, 1, failed)
+			require.Len(t, failed, 1)
+			require.Equal(t, inconsistent, failed[0].Provider)
+			require.NotEmpty(t, failed[0].Reason)
 			require.Len(t, corrections, 1)
 			require.Equal(t, consistent, corrections[0].Provider)
 			ts.requireStakeBacked(consistent)
@@ -666,7 +670,7 @@ func TestReconcileProvidersStake_SeveralProviders(t *testing.T) {
 	}
 
 	corrections, failed := ts.Keepers.Pairing.ReconcileProvidersStake(ts.Ctx)
-	require.Zero(t, failed)
+	require.Empty(t, failed)
 	require.Len(t, corrections, len(unbacked))
 	corrected := []string{}
 	for _, correction := range corrections {

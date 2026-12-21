@@ -55,8 +55,9 @@ func (msg *MsgMoveProviderStake) ValidateBasic() error {
 		return sdkerrors.Wrapf(MoveStakeSameChainError, "chain: %s", msg.SrcChain)
 	}
 
-	// IsValid also covers a missing (nil) or negative amount, so IsPositive is safe to call after it
-	if !msg.Amount.IsValid() || !msg.Amount.IsPositive() {
+	// a coin without an amount is checked first: the coin validation does not expect one. IsValid
+	// then also covers a negative amount, so IsPositive is safe to call after it
+	if msg.Amount.Amount.IsNil() || !msg.Amount.IsValid() || !msg.Amount.IsPositive() {
 		return sdkerrors.Wrapf(AmountCoinError, "stake move amount must be a valid positive coin, got: %s", msg.Amount)
 	}
 

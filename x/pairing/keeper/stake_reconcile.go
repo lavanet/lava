@@ -3,6 +3,8 @@ package keeper
 import (
 	"fmt"
 	"math/big"
+	"runtime/debug"
+	"strings"
 
 	"cosmossdk.io/math"
 	sdk "github.com/cosmos/cosmos-sdk/types"
@@ -13,13 +15,17 @@ import (
 
 // A provider's self stake is recorded twice: as the stake of its stake entries (one per chain, used
 // for pairing), and as the delegation of its vault to the provider (the tokens that are actually
-// bonded). Every stake, unstake, delegation and stake move keeps the two equal:
+// bonded). The stake, unstake, delegation and (from v6.4.0) stake move paths are meant to keep the
+// two equal:
 //
 //	sum of the provider's stake entries == the vault's delegation to the provider
 //
-// and every stake entry holds a positive stake. ReconcileProvidersStake restores this for providers
-// whose stake entries add up to more than the vault's delegation, i.e. providers with recorded stake
-// that no bonded tokens back, and for providers with a stake entry that does not hold a positive stake.
+// with every stake entry holding a positive stake. Other paths may still leave the entries above the
+// delegation, so this is not an invariant the chain enforces on every change (see
+// ProviderStakeBackedInvariant). ReconcileProvidersStake restores it once, at the upgrade, for
+// providers whose stake entries add up to more than the vault's delegation, i.e. providers with
+// recorded stake that no bonded tokens back, and for providers with a stake entry that does not hold
+// a positive stake.
 
 // ProviderStakeCorrection describes the correction ReconcileProvidersStake applied to one provider
 type ProviderStakeCorrection struct {
@@ -37,6 +43,13 @@ type ProviderStakeCorrection struct {
 	SelfDelegation math.Int
 }
 
+// ProviderStakeFailure describes a provider ReconcileProvidersStake could not correct. The provider
+// was left exactly as it was.
+type ProviderStakeFailure struct {
+	Provider string
+	Reason   string
+}
+
 // ReconcileProvidersStake goes over all the staked providers and corrects the ones whose stake entries
 // add up to more than their vault's delegation to them, or that have a stake entry without a
 // positive stake:
@@ -52,15 +65,21 @@ type ProviderStakeCorrection struct {
 // and delegations stay as they are.
 //
 // It is meant for an upgrade handler, so it cannot fail and never stops because of a single
-// provider: a provider that cannot be corrected is left exactly as it was and is counted in failed.
-func (k Keeper) ReconcileProvidersStake(ctx sdk.Context) (corrections []ProviderStakeCorrection, failed int) {
+// provider: a provider that cannot be corrected is left exactly as it was and is reported in
+// failures, with the reason. Each failure also emits a ProviderStakeReconcileFailedEventName event,
+// so the outcome can be checked from the chain's data and not only from the node logs.
+func (k Keeper) ReconcileProvidersStake(ctx sdk.Context) (corrections []ProviderStakeCorrection, failures []ProviderStakeFailure) {
 	logger := k.Logger(ctx).With("op", "provider-stake-reconciliation")
 
 	defer func() {
 		if r := recover(); r != nil {
 			// the corrections that were already applied are complete: each one is written as a whole
-			failed++
-			logger.Error("provider stake reconciliation stopped", "cause", fmt.Sprint(r), "corrected", len(corrections), "failed", failed)
+			reason := fmt.Sprintf("reconciliation stopped: %v", r)
+			failures = append(failures, ProviderStakeFailure{Reason: reason})
+			logger.Error("provider stake reconciliation stopped", "cause", fmt.Sprint(r), "stack", string(debug.Stack()),
+				"corrected", len(corrections), "failed", len(failures))
+			utils.LogLavaEvent(ctx, logger, types.ProviderStakeReconcileFailedEventName,
+				map[string]string{"provider": "", "reason": reason}, "Provider stake reconciliation stopped")
 		}
 	}()
 
@@ -78,8 +97,10 @@ func (k Keeper) ReconcileProvidersStake(ctx sdk.Context) (corrections []Provider
 	for _, provider := range providers {
 		correction, corrected, err := k.reconcileProviderStakeAtomic(ctx, provider, entriesByProvider[provider])
 		if err != nil {
-			failed++
+			failures = append(failures, ProviderStakeFailure{Provider: provider, Reason: err.Error()})
 			logger.Error("provider stake not reconciled, provider left unchanged", "provider", provider, "error", err.Error())
+			utils.LogLavaEvent(ctx, logger, types.ProviderStakeReconcileFailedEventName,
+				map[string]string{"provider": provider, "reason": err.Error()}, "Provider stake entries not reconciled, provider left unchanged")
 			continue
 		}
 		if corrected {
@@ -87,8 +108,8 @@ func (k Keeper) ReconcileProvidersStake(ctx sdk.Context) (corrections []Provider
 		}
 	}
 
-	logger.Info("provider stake reconciliation done", "providers", len(providers), "corrected", len(corrections), "failed", failed)
-	return corrections, failed
+	logger.Info("provider stake reconciliation done", "providers", len(providers), "corrected", len(corrections), "failed", len(failures))
+	return corrections, failures
 }
 
 // reconcileProviderStakeAtomic corrects a single provider on a branch of the state, and writes the
@@ -96,6 +117,8 @@ func (k Keeper) ReconcileProvidersStake(ctx sdk.Context) (corrections []Provider
 func (k Keeper) reconcileProviderStakeAtomic(ctx sdk.Context, provider string, entries []epochstoragetypes.StakeEntry) (correction ProviderStakeCorrection, corrected bool, err error) {
 	defer func() {
 		if r := recover(); r != nil {
+			k.Logger(ctx).Error("provider stake correction failed unexpectedly, provider left unchanged",
+				"provider", provider, "cause", fmt.Sprint(r), "stack", string(debug.Stack()))
 			correction, corrected, err = ProviderStakeCorrection{}, false, fmt.Errorf("unexpected failure: %v", r)
 		}
 	}()
@@ -119,13 +142,24 @@ func (k Keeper) reconcileProviderStake(ctx sdk.Context, provider string, entries
 		return correction, false, fmt.Errorf("provider metadata not found: %w", err)
 	}
 
-	// the stake entries must be exactly the entries the provider's metadata lists
-	if len(metadata.Chains) != len(entries) {
-		return correction, false, fmt.Errorf("provider has %d stake entries but its metadata lists %d chains", len(entries), len(metadata.Chains))
+	// the stake entries must be exactly the entries the provider's metadata lists: the same set of
+	// chains on both sides, with no chain listed or staked twice
+	listedChains := map[string]struct{}{}
+	for _, chain := range metadata.Chains {
+		if _, found := listedChains[chain]; found {
+			return correction, false, fmt.Errorf("provider metadata lists chain %s more than once", chain)
+		}
+		listedChains[chain] = struct{}{}
 	}
 	stakedChains := map[string]struct{}{}
 	for _, entry := range entries {
+		if _, found := stakedChains[entry.Chain]; found {
+			return correction, false, fmt.Errorf("provider has more than one stake entry on chain %s", entry.Chain)
+		}
 		stakedChains[entry.Chain] = struct{}{}
+		if _, found := listedChains[entry.Chain]; !found {
+			return correction, false, fmt.Errorf("provider has a stake entry on chain %s but its metadata does not list it", entry.Chain)
+		}
 	}
 	for _, chain := range metadata.Chains {
 		if _, found := stakedChains[chain]; !found {
@@ -213,7 +247,8 @@ func (k Keeper) reconcileProviderStake(ctx sdk.Context, provider string, entries
 		"provider":        provider,
 		"vault":           metadata.Vault,
 		"chains":          fmt.Sprint(len(entries)),
-		"removed_chains":  fmt.Sprint(len(correction.RemovedChains)),
+		"removed_chains":  strings.Join(correction.RemovedChains, ","),
+		"removed_count":   fmt.Sprint(len(correction.RemovedChains)),
 		"recorded_stake":  recordedStake.String(),
 		"self_delegation": selfDelegation.String(),
 	}

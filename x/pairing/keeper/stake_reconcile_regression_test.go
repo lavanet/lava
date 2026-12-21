@@ -30,21 +30,21 @@ func TestReconcileProvidersStake_Idempotent(t *testing.T) {
 	ts.AdvanceEpoch()
 
 	corrections, failed := ts.Keepers.Pairing.ReconcileProvidersStake(ts.Ctx)
-	require.Zero(t, failed)
+	require.Empty(t, failed)
 	require.Len(t, corrections, 2)
 	ts.requireStakeBacked(provider)
 	ts.requireStakeBacked(other)
 	afterFirst := ts.Keepers.Epochstorage.GetAllStakeEntriesCurrent(ts.Ctx)
 
 	corrections, failed = ts.Keepers.Pairing.ReconcileProvidersStake(ts.Ctx)
-	require.Zero(t, failed)
+	require.Empty(t, failed)
 	require.Empty(t, corrections)
 	require.Equal(t, afterFirst, ts.Keepers.Epochstorage.GetAllStakeEntriesCurrent(ts.Ctx))
 
 	// and again after an epoch, when the entries have been applied
 	ts.AdvanceEpoch()
 	corrections, failed = ts.Keepers.Pairing.ReconcileProvidersStake(ts.Ctx)
-	require.Zero(t, failed)
+	require.Empty(t, failed)
 	require.Empty(t, corrections)
 }
 
@@ -63,7 +63,7 @@ func TestReconcileProvidersStake_UnderRecorded_Untouched(t *testing.T) {
 	require.True(t, ts.providerRecordedStake(provider).LT(ts.providerSelfDelegation(provider)))
 
 	corrections, failed := ts.Keepers.Pairing.ReconcileProvidersStake(ts.Ctx)
-	require.Zero(t, failed)
+	require.Empty(t, failed)
 	require.Empty(t, corrections)
 	require.Equal(t, before, ts.providerEntries(provider))
 	_, broken := keeper.ProviderStakeBackedInvariant(ts.Keepers.Pairing)(ts.Ctx)
@@ -101,7 +101,7 @@ func TestReconcileProvidersStake_UnbondingIgnored(t *testing.T) {
 	require.True(t, ts.providerRecordedStake(provider).GT(bonded))
 
 	corrections, failed := ts.Keepers.Pairing.ReconcileProvidersStake(ts.Ctx)
-	require.Zero(t, failed)
+	require.Empty(t, failed)
 	require.Len(t, corrections, 1)
 	require.Equal(t, bonded.String(), corrections[0].SelfDelegation.String())
 	ts.requireStakeBacked(provider)
@@ -141,7 +141,7 @@ func TestReconcileProvidersStake_FrozenStaysFrozen(t *testing.T) {
 	require.False(t, isFrozen(before[SpecName(2)]))
 
 	corrections, failed := ts.Keepers.Pairing.ReconcileProvidersStake(ts.Ctx)
-	require.Zero(t, failed)
+	require.Empty(t, failed)
 	require.Len(t, corrections, 1)
 	ts.requireStakeBacked(provider)
 
@@ -221,7 +221,7 @@ func TestReconcileProvidersStake_SelfVaulted(t *testing.T) {
 	require.True(t, ts.providerRecordedStake(provider).GT(ts.providerSelfDelegation(provider)))
 
 	corrections, failed := ts.Keepers.Pairing.ReconcileProvidersStake(ts.Ctx)
-	require.Zero(t, failed)
+	require.Empty(t, failed)
 	require.Len(t, corrections, 1)
 	require.Equal(t, provider, corrections[0].Provider)
 	require.Equal(t, provider, corrections[0].Vault)

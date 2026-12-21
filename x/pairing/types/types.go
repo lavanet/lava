@@ -6,6 +6,10 @@ const (
 	ProviderUnstakeEventName     = "provider_unstake_commit"
 	// emitted for each provider whose stake entries were reconciled with its self delegation
 	ProviderStakeReconciledEventName = "provider_stake_reconciled"
+	// ProviderStakeReconcileFailedEventName is emitted for every provider the reconciliation left unchanged
+	ProviderStakeReconcileFailedEventName = "provider_stake_reconcile_failed"
+	// ProviderStakeReconciliationDoneEventName is emitted once with the corrected and failed counts
+	ProviderStakeReconciliationDoneEventName = "provider_stake_reconciliation_done"
 
 	RelayPaymentEventName            = "relay_payment"
 	ProviderTemporaryJailedEventName = "provider_temporary_jailed"

@@ -28,7 +28,14 @@ func (k Keeper) MoveProviderStake(ctx sdk.Context, creator, srcChain, dstChain s
 		)
 	}
 
-	// the amount must be a positive amount of the staking token
+	// the amount must be a positive amount of the staking token. A coin without an amount is checked
+	// first, because the coin validation below does not expect one.
+	if amount.Amount.IsNil() {
+		return utils.LavaFormatWarning("cannot move provider stake: invalid amount", types.AmountCoinError,
+			utils.LogAttr("provider", creator),
+			utils.LogAttr("amount", "nil"),
+		)
+	}
 	if err := utils.ValidateCoins(ctx, k.stakingKeeper.BondDenom(ctx), amount, false); err != nil {
 		return utils.LavaFormatWarning("cannot move provider stake: invalid amount", err,
 			utils.LogAttr("provider", creator),

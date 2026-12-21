@@ -13,8 +13,10 @@ import (
 	upgradetypes "github.com/cosmos/cosmos-sdk/x/upgrade/types"
 	"github.com/lavanet/lava/v5/app/keepers"
 	"github.com/lavanet/lava/v5/testutil/common"
+	"github.com/lavanet/lava/v5/utils"
 	epochstoragetypes "github.com/lavanet/lava/v5/x/epochstorage/types"
 	pairingkeeper "github.com/lavanet/lava/v5/x/pairing/keeper"
+	pairingtypes "github.com/lavanet/lava/v5/x/pairing/types"
 	spectypes "github.com/lavanet/lava/v5/x/spec/types"
 	"github.com/stretchr/testify/require"
 )
@@ -157,11 +159,27 @@ func TestUpgrade_6_4_0_NoProviders(t *testing.T) {
 
 type fakeStakeReconciler struct {
 	corrections []pairingkeeper.ProviderStakeCorrection
-	failed      int
+	failures    []pairingkeeper.ProviderStakeFailure
 }
 
-func (f fakeStakeReconciler) ReconcileProvidersStake(_ sdk.Context) ([]pairingkeeper.ProviderStakeCorrection, int) {
-	return f.corrections, f.failed
+func (f fakeStakeReconciler) ReconcileProvidersStake(_ sdk.Context) ([]pairingkeeper.ProviderStakeCorrection, []pairingkeeper.ProviderStakeFailure) {
+	return f.corrections, f.failures
+}
+
+// eventAttributes returns the attributes of the events with the given type in the context's event manager
+func eventAttributes(ctx sdk.Context, eventType string) []map[string]string {
+	found := []map[string]string{}
+	for _, event := range ctx.EventManager().Events() {
+		if event.Type != eventType {
+			continue
+		}
+		attrs := map[string]string{}
+		for _, attr := range event.Attributes {
+			attrs[attr.Key] = attr.Value
+		}
+		found = append(found, attrs)
+	}
+	return found
 }
 
 // TestReconcileProvidersStake_ReportsOutcome verifies the upgrade reports what the reconciliation
@@ -183,14 +201,21 @@ func TestReconcileProvidersStake_ReportsOutcome(t *testing.T) {
 	}{
 		{"nothing to correct", fakeStakeReconciler{}},
 		{"corrections", fakeStakeReconciler{corrections: []pairingkeeper.ProviderStakeCorrection{correction, correction}}},
-		{"failures", fakeStakeReconciler{failed: 3}},
-		{"corrections and failures", fakeStakeReconciler{corrections: []pairingkeeper.ProviderStakeCorrection{correction}, failed: 1}},
+		{"failures", fakeStakeReconciler{failures: []pairingkeeper.ProviderStakeFailure{{Provider: "p1", Reason: "r1"}, {Provider: "p2", Reason: "r2"}, {Provider: "p3", Reason: "r3"}}}},
+		{"corrections and failures", fakeStakeReconciler{corrections: []pairingkeeper.ProviderStakeCorrection{correction}, failures: []pairingkeeper.ProviderStakeFailure{{Provider: "p1", Reason: "r1"}}}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			corrected, failed := reconcileProvidersStake(ts.Ctx, tt.reconciler)
+			ctx := ts.Ctx.WithEventManager(sdk.NewEventManager())
+			corrected, failed := reconcileProvidersStake(ctx, tt.reconciler)
 			require.Equal(t, len(tt.reconciler.corrections), corrected)
-			require.Equal(t, tt.reconciler.failed, failed)
+			require.Equal(t, len(tt.reconciler.failures), failed)
+
+			// the outcome is emitted once, with both counts, so it can be read from the upgrade block
+			done := eventAttributes(ctx, utils.EventPrefix+pairingtypes.ProviderStakeReconciliationDoneEventName)
+			require.Len(t, done, 1)
+			require.Equal(t, fmt.Sprint(corrected), done[0]["corrected"])
+			require.Equal(t, fmt.Sprint(failed), done[0]["failed"])
 		})
 	}
 }
