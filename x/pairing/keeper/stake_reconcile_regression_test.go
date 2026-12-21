@@ -71,8 +71,8 @@ func TestReconcileProvidersStake_UnderRecorded_Untouched(t *testing.T) {
 }
 
 // TestReconcileProvidersStake_UnbondingIgnored verifies that tokens in the unbonding queue do not
-// count as backing: the reconciliation uses the bonded self delegation only, exactly as the
-// attacker's state on mainnet (500 LAVA bonded, 24,500 LAVA unbonding)
+// count as backing: the reconciliation uses the bonded self delegation only, exactly as in
+// the mainnet provider's state on 17 December (500 LAVA bonded, 24,500 LAVA unbonding)
 func TestReconcileProvidersStake_UnbondingIgnored(t *testing.T) {
 	ts := newTester(t)
 	chains := 2
@@ -86,7 +86,7 @@ func TestReconcileProvidersStake_UnbondingIgnored(t *testing.T) {
 	// the stake entries and the delegation alike, so the inflated remainder stays recorded
 	ts.addUnbackedStake(provider, SpecName(0), math.NewInt(50*testStake))
 	for i := 0; i < chains; i++ {
-		// like the attacker: the stake entry is lowered by the real tokens, the inflation stays in it
+		// as on mainnet: the stake entry is lowered by the real tokens, the inflation stays in it
 		entry := ts.providerEntries(provider)[SpecName(i)]
 		newStake := entry.Stake.Amount.Int64() - (testStake - minSelfDelegation.Int64())
 		require.NoError(t, ts.StakeProvider(vault, provider, ts.Spec(SpecName(i)), newStake))

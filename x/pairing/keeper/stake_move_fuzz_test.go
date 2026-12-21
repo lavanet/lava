@@ -104,7 +104,7 @@ func TestMoveStake_InvariantFuzz(t *testing.T) {
 			}
 			op = fmt.Sprintf("move %s->%s %d by %s", src, dst, amount, signerName(signer, provider))
 			err = ts.inTx(func() error { _, e := ts.TxPairingMoveStake(signer, src, dst, amount); return e })
-		case 3: // a same-chain move with a doubling-style amount, like the attack
+		case 3: // a same-chain move with a doubling-style amount, like the 17 December moves
 			amount := srcStake.Int64() - minSelfDelegation.Int64()
 			if amount <= 0 {
 				amount = 1
