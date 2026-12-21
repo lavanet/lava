@@ -109,6 +109,7 @@ func TestMoveStake_InvalidAmount_Rejected(t *testing.T) {
 		{"negative amount", sdk.Coin{Denom: ts.BondDenom(), Amount: math.NewInt(-testStake / 2)}, false},
 		{"large negative amount", sdk.Coin{Denom: ts.BondDenom(), Amount: math.NewInt(-1000 * testStake)}, false},
 		{"missing amount", sdk.Coin{}, false},
+		{"missing amount with the staking token", sdk.Coin{Denom: ts.BondDenom()}, false},
 		{"invalid denom", sdk.Coin{Denom: "!", Amount: math.NewInt(testStake / 2)}, false},
 		{"other denom", sdk.NewCoin("uother", math.NewInt(testStake/2)), true},
 	}

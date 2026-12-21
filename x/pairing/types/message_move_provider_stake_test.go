@@ -59,6 +59,11 @@ func TestMsgMoveProviderStake_ValidateBasic(t *testing.T) {
 			err:  AmountCoinError,
 		},
 		{
+			name: "missing amount with the staking token",
+			msg:  MsgMoveProviderStake{Creator: sample.AccAddress(), SrcChain: "LAV1", DstChain: "ETH1", Amount: sdk.Coin{Denom: commontypes.TokenDenom}},
+			err:  AmountCoinError,
+		},
+		{
 			name: "invalid denom",
 			msg:  MsgMoveProviderStake{Creator: sample.AccAddress(), SrcChain: "LAV1", DstChain: "ETH1", Amount: sdk.Coin{Denom: "!", Amount: math.NewInt(100)}},
 			err:  AmountCoinError,
