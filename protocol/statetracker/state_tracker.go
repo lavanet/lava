@@ -274,6 +274,9 @@ func GetLavaSpecWithRetry(ctx context.Context, specQueryClient spectypes.QueryCl
 		}
 		time.Sleep(20 * time.Millisecond)
 	}
+	if lavaSpecName != "" { // a spec name was preset and only that one was tried
+		return nil, fmt.Errorf("no valid Lava spec found for %s after %d attempts: %w", lavaSpecName, updaters.BlockResultRetry, err)
+	}
 	return nil, fmt.Errorf("no valid Lava spec found (options %v) after %d attempts: %w", LavaSpecOptions, updaters.BlockResultRetry, err)
 }
 
