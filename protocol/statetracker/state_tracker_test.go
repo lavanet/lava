@@ -1,15 +1,19 @@
 package statetracker
 
 import (
+	"bytes"
 	"context"
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/rs/zerolog"
+	zerologlog "github.com/rs/zerolog/log"
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -107,13 +111,14 @@ func resetLavaSpecName(t *testing.T, value string) {
 
 func TestGetLavaSpecWithRetry(t *testing.T) {
 	tests := []struct {
-		name             string
-		initialSpecName  string
-		answers          map[string][]specAnswer
-		expectErr        bool
-		expectedSpec     string
-		expectedSpecName string
-		expectedCalls    map[string]int
+		name              string
+		initialSpecName   string
+		answers           map[string][]specAnswer
+		expectErr         bool
+		expectErrContains string
+		expectedSpec      string
+		expectedSpecName  string
+		expectedCalls     map[string]int
 	}{
 		{
 			// the start panic: the LAV1 query comes back without an error but with an empty spec
@@ -183,12 +188,29 @@ func TestGetLavaSpecWithRetry(t *testing.T) {
 			expectedCalls:    map[string]int{TESTNET_SPEC: 0, MAINNET_SPEC: 2},
 		},
 		{
-			name:             "spec name already set, always invalid",
+			name:              "spec name already set, always invalid",
+			initialSpecName:   MAINNET_SPEC,
+			answers:           map[string][]specAnswer{TESTNET_SPEC: {answerValid}, MAINNET_SPEC: {answerEmptySuccess}},
+			expectErr:         true,
+			expectedSpecName:  MAINNET_SPEC,
+			expectedCalls:     map[string]int{TESTNET_SPEC: 0, MAINNET_SPEC: updaters.BlockResultRetry},
+			expectErrContains: "no valid Lava spec found for " + MAINNET_SPEC,
+		},
+		{
+			name:             "spec name already set, wrong index then valid",
 			initialSpecName:  MAINNET_SPEC,
-			answers:          map[string][]specAnswer{TESTNET_SPEC: {answerValid}, MAINNET_SPEC: {answerEmptySuccess}},
-			expectErr:        true,
+			answers:          map[string][]specAnswer{TESTNET_SPEC: {answerValid}, MAINNET_SPEC: {answerWrongIndex, answerValid}},
+			expectedSpec:     MAINNET_SPEC,
 			expectedSpecName: MAINNET_SPEC,
-			expectedCalls:    map[string]int{TESTNET_SPEC: 0, MAINNET_SPEC: updaters.BlockResultRetry},
+			expectedCalls:    map[string]int{TESTNET_SPEC: 0, MAINNET_SPEC: 2},
+		},
+		{
+			name:             "spec name already set, transport error then valid",
+			initialSpecName:  MAINNET_SPEC,
+			answers:          map[string][]specAnswer{TESTNET_SPEC: {answerValid}, MAINNET_SPEC: {answerTransportError, answerValid}},
+			expectedSpec:     MAINNET_SPEC,
+			expectedSpecName: MAINNET_SPEC,
+			expectedCalls:    map[string]int{TESTNET_SPEC: 0, MAINNET_SPEC: 2},
 		},
 	}
 	for _, tt := range tests {
@@ -200,6 +222,9 @@ func TestGetLavaSpecWithRetry(t *testing.T) {
 			if tt.expectErr {
 				require.Error(t, err)
 				require.Nil(t, specResponse)
+				if tt.expectErrContains != "" {
+					require.ErrorContains(t, err, tt.expectErrContains)
+				}
 			} else {
 				require.NoError(t, err)
 				require.NotNil(t, specResponse)
@@ -428,4 +453,23 @@ func TestNewStateTrackerLavaSpec(t *testing.T) {
 			require.Equal(t, tt.expectedLatestBlock, stateTracker.LatestBlock())
 		})
 	}
+}
+
+func TestGetLavaSpecWithRetry_LogsEachRejectedSpecOnce(t *testing.T) {
+	resetLavaSpecName(t, "")
+	var logs bytes.Buffer
+	originalLogger := zerologlog.Logger
+	zerologlog.Logger = zerolog.New(&logs)
+	t.Cleanup(func() { zerologlog.Logger = originalLogger })
+
+	// both ids keep returning empty answers, so every attempt is rejected
+	specQueryClient := newFakeSpecQueryClient(map[string][]specAnswer{
+		TESTNET_SPEC: {answerEmptySuccess},
+		MAINNET_SPEC: {answerEmptySuccess},
+	})
+	_, err := GetLavaSpecWithRetry(context.Background(), specQueryClient)
+	require.Error(t, err)
+	require.Equal(t, updaters.BlockResultRetry, specQueryClient.callsFor(TESTNET_SPEC))
+	// one warning per spec id, not one per retry
+	require.Equal(t, 2, strings.Count(logs.String(), "Ignoring invalid Lava spec response"), logs.String())
 }
