@@ -2,6 +2,7 @@ package statetracker
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"sync"
 	"time"
@@ -225,6 +226,9 @@ func GetLavaSpecWithRetry(ctx context.Context, specQueryClient spectypes.QueryCl
 				specResponse, err = specQueryClient.Spec(ctx, &spectypes.QueryGetSpecRequest{
 					ChainID: specId,
 				})
+				if err == nil && (specResponse == nil || specResponse.Spec.Index != specId) {
+					err = errors.New("empty Lava spec response") // no error, but no spec either
+				}
 				if err != nil {
 					continue
 				}
@@ -283,6 +287,9 @@ func NewStateTracker(ctx context.Context, txFactory tx.Factory, stateQuery *upda
 	}
 	cst.AverageBlockTime = chainTrackerConfig.AverageBlockTime
 	cst.chainTracker, err = chaintracker.NewChainTracker(ctx, chainFetcher, chainTrackerConfig)
+	if err != nil {
+		return nil, err
+	}
 	cst.chainTracker.StartAndServe(ctx)
 	cst.chainTracker.RegisterForBlockTimeUpdates(cst) // registering for block time updates.
 	return cst, err
