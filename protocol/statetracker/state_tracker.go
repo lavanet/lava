@@ -3,6 +3,7 @@ package statetracker
 import (
 	"context"
 	"errors"
+	"fmt"
 	"strings"
 	"sync"
 	"time"
@@ -217,18 +218,47 @@ func loadAllSpecsFromRemoteRepo(ctx context.Context, repoURL, githubToken, gitla
 	return specs, nil
 }
 
+// validateLavaSpecResponse checks that a Spec query answer carries the requested spec.
+// A query can succeed without an error and still be empty: an abci_query answer with code 0
+// and no value decodes into an empty spec, which must not be used as the Lava spec.
+func validateLavaSpecResponse(specId string, specResponse *spectypes.QueryGetSpecResponse) error {
+	if specResponse == nil || specResponse.Spec.Index == "" {
+		return errors.New("empty spec response")
+	}
+	if specResponse.Spec.Index != specId {
+		return fmt.Errorf("spec index mismatch, got %q", specResponse.Spec.Index)
+	}
+	if specResponse.Spec.AverageBlockTime <= 0 {
+		return fmt.Errorf("invalid average block time %d", specResponse.Spec.AverageBlockTime)
+	}
+	return nil
+}
+
 func GetLavaSpecWithRetry(ctx context.Context, specQueryClient spectypes.QueryClient) (*spectypes.QueryGetSpecResponse, error) {
-	var specResponse *spectypes.QueryGetSpecResponse
+	rejectedSpecIds := map[string]struct{}{}
+	querySpec := func(specId string) (*spectypes.QueryGetSpecResponse, error) {
+		specResponse, err := specQueryClient.Spec(ctx, &spectypes.QueryGetSpecRequest{
+			ChainID: specId,
+		})
+		if err != nil {
+			return nil, err
+		}
+		if err = validateLavaSpecResponse(specId, specResponse); err != nil {
+			if _, logged := rejectedSpecIds[specId]; !logged { // log once per spec id, not on every retry
+				rejectedSpecIds[specId] = struct{}{}
+				utils.LavaFormatWarning("Ignoring invalid Lava spec response", err, utils.LogAttr("SpecId", specId))
+			}
+			return nil, err
+		}
+		return specResponse, nil
+	}
+
 	var err error
 	for i := 0; i < updaters.BlockResultRetry; i++ {
+		var specResponse *spectypes.QueryGetSpecResponse
 		if lavaSpecName == "" { // spec name is not initialized, try fetching specs.
 			for _, specId := range LavaSpecOptions {
-				specResponse, err = specQueryClient.Spec(ctx, &spectypes.QueryGetSpecRequest{
-					ChainID: specId,
-				})
-				if err == nil && (specResponse == nil || specResponse.Spec.Index != specId) {
-					err = errors.New("empty Lava spec response") // no error, but no spec either
-				}
+				specResponse, err = querySpec(specId)
 				if err != nil {
 					continue
 				}
@@ -237,16 +267,17 @@ func GetLavaSpecWithRetry(ctx context.Context, specQueryClient spectypes.QueryCl
 				break
 			}
 		} else {
-			specResponse, err = specQueryClient.Spec(ctx, &spectypes.QueryGetSpecRequest{
-				ChainID: lavaSpecName,
-			})
+			specResponse, err = querySpec(lavaSpecName)
 		}
 		if err == nil {
-			break
+			return specResponse, nil
 		}
 		time.Sleep(20 * time.Millisecond)
 	}
-	return specResponse, err
+	if lavaSpecName != "" { // a spec name was preset and only that one was tried
+		return nil, fmt.Errorf("no valid Lava spec found for %s after %d attempts: %w", lavaSpecName, updaters.BlockResultRetry, err)
+	}
+	return nil, fmt.Errorf("no valid Lava spec found (options %v) after %d attempts: %w", LavaSpecOptions, updaters.BlockResultRetry, err)
 }
 
 func NewStateTracker(ctx context.Context, txFactory tx.Factory, stateQuery *updaters.StateQuery, chainFetcher chaintracker.ChainFetcher, blockNotFoundCallback func(latestBlockTime time.Time)) (ret *StateTracker, err error) {
@@ -288,7 +319,7 @@ func NewStateTracker(ctx context.Context, txFactory tx.Factory, stateQuery *upda
 	cst.AverageBlockTime = chainTrackerConfig.AverageBlockTime
 	cst.chainTracker, err = chaintracker.NewChainTracker(ctx, chainFetcher, chainTrackerConfig)
 	if err != nil {
-		return nil, err
+		return nil, utils.LavaFormatError("failed creating lava chain tracker", err, utils.LogAttr("averageBlockTime", chainTrackerConfig.AverageBlockTime))
 	}
 	cst.chainTracker.StartAndServe(ctx)
 	cst.chainTracker.RegisterForBlockTimeUpdates(cst) // registering for block time updates.
