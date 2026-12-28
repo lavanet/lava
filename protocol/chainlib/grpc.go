@@ -483,7 +483,8 @@ func (cp *GrpcChainProxy) SendNodeMsg(ctx context.Context, ch chan interface{}, 
 
 	msgFactory := dynamic.NewMessageFactoryWithDefaults()
 
-	var reader io.Reader
+	// never nil: with Go's jsonv2, creating the JSON decoder panics on a nil reader, even if nothing is read from it
+	var reader io.Reader = http.NoBody
 	msg := msgFactory.NewMessage(methodDescriptor.GetInputType())
 	formatMessage := false
 	if len(nodeMessage.Msg) > 0 {
